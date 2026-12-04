@@ -61,17 +61,6 @@ public record Turn(
     }
 
     /**
-     * A turn whose content is text only: its {@link #blocks()} are derived from {@code content}.
-     * <p>
-     * This is the signature the record had before {@link #blocks()} existed, kept so that existing callers
-     * compile and behave as before. A policy that rebuilds a turn to rewrite its text and wants to keep what
-     * else the turn carries passes {@link #blocks()} along through the canonical constructor instead.
-     */
-    public Turn(Role role, String content, String name, String toolCallId, List<ToolCall> toolCalls, Map<String, Object> metadata) {
-        this(role, content, name, toolCallId, toolCalls, metadata, null);
-    }
-
-    /**
      * The turn content, followed by the name and raw json arguments of each tool call it carries.
      * <p>
      * Tool call arguments are included because they are text the model receives, and because they are a data

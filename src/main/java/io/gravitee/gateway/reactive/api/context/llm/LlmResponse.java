@@ -169,7 +169,7 @@ public interface LlmResponse extends HttpPlainResponse {
      * @return a {@link Completable} that completes once the answer has been set as the response.
      */
     default Completable answer(final String content) {
-        return answer(new Turn(Role.ASSISTANT, content, null, null, List.of(), Map.of()));
+        return answer(new Turn(Role.ASSISTANT, content, null, null, List.of(), Map.of(), null));
     }
 
     /**

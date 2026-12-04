@@ -37,30 +37,23 @@ class TurnTest {
 
         @Test
         void should_carry_one_text_block_when_it_has_a_content() {
-            Turn cut = new Turn(Role.USER, "hello", null, null, List.of(), Map.of());
+            Turn cut = new Turn(Role.USER, "hello", null, null, List.of(), Map.of(), null);
 
             assertThat(cut.blocks()).containsExactly(ContentBlock.text());
         }
 
         @Test
         void should_carry_no_block_when_it_has_no_content() {
-            assertThat(new Turn(Role.ASSISTANT, null, null, null, List.of(), Map.of()).blocks()).isEmpty();
-            assertThat(new Turn(Role.ASSISTANT, "", null, null, List.of(), Map.of()).blocks()).isEmpty();
+            assertThat(new Turn(Role.ASSISTANT, null, null, null, List.of(), Map.of(), null).blocks()).isEmpty();
+            assertThat(new Turn(Role.ASSISTANT, "", null, null, List.of(), Map.of(), null).blocks()).isEmpty();
         }
 
         @Test
         void should_be_equal_to_the_same_turn_built_with_its_text_block() {
-            Turn withoutBlocks = new Turn(Role.USER, "hello", null, null, List.of(), Map.of());
+            Turn withoutBlocks = new Turn(Role.USER, "hello", null, null, List.of(), Map.of(), null);
             Turn withBlocks = new Turn(Role.USER, "hello", null, null, List.of(), Map.of(), List.of(ContentBlock.text()));
 
             assertThat(withoutBlocks).isEqualTo(withBlocks);
-        }
-
-        @Test
-        void should_derive_its_blocks_the_same_way_when_they_are_given_as_null() {
-            Turn cut = new Turn(Role.USER, "hello", null, null, List.of(), Map.of(), null);
-
-            assertThat(cut.blocks()).containsExactly(ContentBlock.text());
         }
     }
 
@@ -103,7 +96,7 @@ class TurnTest {
         void should_lose_its_non_text_blocks_when_rebuilt_from_its_text_only() {
             Turn original = new Turn(Role.USER, "my card is 4111", null, null, List.of(), Map.of(), List.of(ContentBlock.text(), IMAGE));
 
-            Turn textOnly = new Turn(original.role(), "my card is ****", null, null, List.of(), Map.of());
+            Turn textOnly = new Turn(original.role(), "my card is ****", null, null, List.of(), Map.of(), null);
             Turn rewritten = new Turn(original.role(), "my card is ****", null, null, List.of(), Map.of(), original.blocks());
 
             assertThat(textOnly.blocks()).containsExactly(ContentBlock.text());

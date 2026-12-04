@@ -39,7 +39,7 @@ class LlmRequestTest {
     void should_report_the_blocks_of_every_message_in_order() {
         doReturn(
             List.of(
-                new Turn(Role.SYSTEM, "You read invoices.", null, null, List.of(), Map.of()),
+                new Turn(Role.SYSTEM, "You read invoices.", null, null, List.of(), Map.of(), null),
                 new Turn(Role.USER, "What is the total?", null, null, List.of(), Map.of(), List.of(ContentBlock.text(), PDF)),
                 new Turn(Role.TOOL, null, "screenshot", "call_1", List.of(), Map.of(), List.of(IMAGE))
             )
@@ -63,7 +63,7 @@ class LlmRequestTest {
 
     @Test
     void should_report_text_blocks_only_for_messages_built_without_blocks() {
-        doReturn(List.of(new Turn(Role.USER, "hello", null, null, List.of(), Map.of()))).when(cut).messages();
+        doReturn(List.of(new Turn(Role.USER, "hello", null, null, List.of(), Map.of(), null))).when(cut).messages();
 
         assertThat(cut.contentBlocks()).containsExactly(ContentBlock.text());
     }
