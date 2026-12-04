@@ -33,6 +33,23 @@ class TurnTest {
     private static final ContentBlock IMAGE = new ContentBlock(Modality.IMAGE, "image/png");
 
     @Nested
+    class A_text_turn {
+
+        @Test
+        void should_be_the_turn_built_with_its_text_block_and_nothing_else() {
+            assertThat(Turn.text(Role.USER, "hello")).isEqualTo(
+                new Turn(Role.USER, "hello", null, null, List.of(), Map.of(), List.of(ContentBlock.text()))
+            );
+        }
+
+        @Test
+        void should_carry_no_block_when_it_has_no_content() {
+            assertThat(Turn.text(Role.ASSISTANT, null).blocks()).isEmpty();
+            assertThat(Turn.text(Role.ASSISTANT, "").blocks()).isEmpty();
+        }
+    }
+
+    @Nested
     class A_turn_built_without_blocks {
 
         @Test
