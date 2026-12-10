@@ -30,7 +30,8 @@ public enum ListenerType {
     HTTP("http"),
     SUBSCRIPTION("subscription"),
     TCP("tcp"),
-    KAFKA("kafka");
+    KAFKA("kafka"),
+    MQTT("mqtt");
 
     private static final Map<String, ListenerType> LABELS_MAP = Map.of(
         HTTP.label,
@@ -40,7 +41,9 @@ public enum ListenerType {
         TCP.label,
         TCP,
         KAFKA.label,
-        KAFKA
+        KAFKA,
+        MQTT.label,
+        MQTT
     );
 
     @JsonValue
