@@ -105,8 +105,12 @@ public enum ExecutionPhase {
     MESSAGE_RESPONSE("message_response"),
 
     /**
-     * This phase represents the actions occurring when a client connects to the entrypoint, before any authentication or message flow.
-     * This phase is only applicable to Native Kafka APIs.
+     * This phase represents the actions occurring when a client connects to the entrypoint. It is only applicable to Native APIs.
+     * <ul>
+     *     <li>In an API flow, it runs before any authentication or message flow (Native Kafka and Native MQTT APIs).</li>
+     *     <li>In a plan flow of a Native MQTT API, it runs after authentication and before the connection to the broker,
+     *     through {@code MqttPolicy#onConnect}. The Native Kafka reactor does not run it in plan flows.</li>
+     * </ul>
      *
      * <pre>
      *                                          ______________________________
