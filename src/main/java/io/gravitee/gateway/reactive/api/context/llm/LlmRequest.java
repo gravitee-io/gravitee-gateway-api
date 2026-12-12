@@ -71,4 +71,29 @@ public interface LlmRequest extends HttpPlainRequest {
      * @throws IllegalArgumentException if {@code criteria} is empty.
      */
     List<LlmContextPart> llmParts(List<LlmPartCriteria> criteria);
+
+    /**
+     * The content blocks of the whole conversation: the {@link Turn#blocks()} of every message of
+     * {@link #messages()}, in order.
+     * <p>
+     * A shortcut for a consumer that needs to know what the request sends to the model whatever the message
+     * that carries it: whether there is an image, an audio clip, a file, and of which media type.
+     * <pre>{@code
+     * request.contentBlocks().stream().anyMatch(block -> block.modality() == Modality.IMAGE);
+     * request.contentBlocks().stream().anyMatch(block -> block.hasMediaType("application/pdf"));
+     * request.contentBlocks().stream().allMatch(ContentBlock::isText); // text is the whole content
+     * }</pre>
+     * A consumer that needs to know which message carries a block reads {@link Turn#blocks()} instead.
+     * <p>
+     * Derived from {@link #messages()}, so there is nothing to implement and nothing to keep in sync: it
+     * reflects the history as left by the policies that ran before. Read-only.
+     *
+     * @return the content blocks of every message, in order. Never {@code null}, possibly empty.
+     */
+    default List<ContentBlock> contentBlocks() {
+        return messages()
+            .stream()
+            .flatMap(turn -> turn.blocks().stream())
+            .toList();
+    }
 }
