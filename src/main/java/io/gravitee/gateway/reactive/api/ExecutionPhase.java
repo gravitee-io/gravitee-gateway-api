@@ -105,8 +105,10 @@ public enum ExecutionPhase {
     MESSAGE_RESPONSE("message_response"),
 
     /**
-     * This phase represents the actions occurring when a client connects to the entrypoint, before any authentication or message flow.
-     * This phase is only applicable to Native Kafka APIs.
+     * This phase represents the actions occurring when a client connects to the entrypoint, before any authentication or
+     * message flow. It is only applicable to Native APIs, in API flows. A refusal closes the connection.
+     * <p>
+     * The actions occurring once the client is authenticated belong to {@link #AUTHENTICATED_CONNECT}.
      *
      * <pre>
      *                                          ______________________________
@@ -118,7 +120,27 @@ public enum ExecutionPhase {
      *
      * </pre>
      */
-    ENTRYPOINT_CONNECT("entrypoint_connect");
+    ENTRYPOINT_CONNECT("entrypoint_connect"),
+
+    /**
+     * This phase represents the actions occurring once the client is authenticated: after the plan security chain has
+     * identified the plan (keyless plans included), and before the gateway connects to the upstream and answers the
+     * connection of the client. It is only applicable to Native APIs.
+     * <p>
+     * It runs in the plan flow, then in the API flow, as {@link #REQUEST} does for HTTP APIs. A refusal is sent to the
+     * client in the protocol's answer to the connection, for example an MQTT CONNACK carrying an error reason code.
+     *
+     * <pre>
+     *                                          ______________________________
+     *      ______________                     |            GATEWAY           |                     ______________
+     *     |              |   authenticated    |                              |                    |              |
+     *     |  DOWNSTREAM  |   ------------->   |  -- AUTHENTICATED_CONNECT -> |   ------------->   |   UPSTREAM   |
+     *     |   (client)   |     connection     |                              |     connection     |  (endpoint)  |
+     *     |______________|                    |______________________________|                    |______________|
+     *
+     * </pre>
+     */
+    AUTHENTICATED_CONNECT("authenticated_connect");
 
     private final String label;
 
