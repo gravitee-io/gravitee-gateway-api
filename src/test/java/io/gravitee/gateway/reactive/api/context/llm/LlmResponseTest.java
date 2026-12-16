@@ -34,8 +34,8 @@ import org.mockito.ArgumentCaptor;
  */
 class LlmResponseTest {
 
-    private static final Turn HELLO = new Turn(Role.ASSISTANT, "hello", null, null, List.of(), Map.of());
-    private static final Turn WORLD = new Turn(Role.ASSISTANT, " world", null, null, List.of(), Map.of());
+    private static final Turn HELLO = new Turn(Role.ASSISTANT, "hello", null, null, List.of(), Map.of(), null);
+    private static final Turn WORLD = new Turn(Role.ASSISTANT, " world", null, null, List.of(), Map.of(), null);
     private static final ErrorFrame FAILED = new ErrorFrame(StopReason.CONTENT_FILTER, "pii detected");
 
     private final LlmResponse cut = mock(LlmResponse.class, CALLS_REAL_METHODS);
@@ -53,14 +53,16 @@ class LlmResponseTest {
 
         cut.answer("cached answer").test().assertComplete();
 
-        verify(cut).answer(new Turn(Role.ASSISTANT, "cached answer", null, null, List.of(), Map.of()));
+        verify(cut).answer(new Turn(Role.ASSISTANT, "cached answer", null, null, List.of(), Map.of(), null));
     }
 
     @Test
     void should_apply_the_delta_transformation_on_every_frame_including_the_error_one() {
         doReturn(Completable.complete()).when(cut).onDeltas(any());
 
-        cut.onDelta(frame -> frame instanceof Turn turn ? new Turn(turn.role(), "[redacted]", null, null, List.of(), Map.of()) : FAILED);
+        cut.onDelta(frame ->
+            frame instanceof Turn turn ? new Turn(turn.role(), "[redacted]", null, null, List.of(), Map.of(), null) : FAILED
+        );
 
         ArgumentCaptor<FlowableTransformer<Frame, Frame>> transformer = ArgumentCaptor.captor();
         verify(cut).onDeltas(transformer.capture());
@@ -68,6 +70,6 @@ class LlmResponseTest {
         Flowable.just(HELLO, new ErrorFrame(StopReason.ERROR, "boom"))
             .compose(transformer.getValue())
             .test()
-            .assertResult(new Turn(Role.ASSISTANT, "[redacted]", null, null, List.of(), Map.of()), FAILED);
+            .assertResult(new Turn(Role.ASSISTANT, "[redacted]", null, null, List.of(), Map.of(), null), FAILED);
     }
 }

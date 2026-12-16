@@ -46,4 +46,48 @@ public interface LlmParameters {
      * @return a read-write map of the raw, non-normalized parameters.
      */
     Map<String, Object> vendorExtras();
+
+    /**
+     * Tells whether this request asks the model to reason before answering.
+     * <p>
+     * Normalized across providers: OpenAI {@code reasoning} / {@code reasoning_effort}, Anthropic
+     * {@code thinking}, Gemini {@code thinkingConfig}. {@code true} for any reasoning configuration that does
+     * not turn it off: an effort, a budget (including a dynamic one), a request for a reasoning summary.
+     * {@code false} when the request does not mention reasoning <b>or explicitly turns it off</b> (an effort of
+     * {@code none}, a {@code disabled} thinking, a thinking budget of {@code 0}): a request that turns reasoning
+     * off is not asking for it.
+     * <p>
+     * This is what the request asks, not what the model will do: a model that reasons by default does so
+     * whether or not it is asked. How much reasoning is asked (effort, budget) is not normalized and stays in
+     * {@link #vendorExtras()}.
+     * <p>
+     * Read-only: there is no mutator. The default implementation returns {@code false}, which is what an
+     * implementation that does not normalize the reasoning parameters reports.
+     *
+     * @return {@code true} if the request asks the model to reason.
+     */
+    default boolean reasoningRequested() {
+        return false;
+    }
+
+    /**
+     * The id of the stored response this request continues, as the client sent it: the
+     * {@code previous_response_id} of an OpenAI Responses call.
+     * <p>
+     * A request that carries one asks the provider to prepend a conversation it stored earlier. Such a request
+     * can only be served where that response is stored, and {@link LlmRequest#messages()} is then <b>not</b>
+     * everything the model will receive.
+     * <p>
+     * Empty for every other request, including every request of a client format that has no such notion.
+     * Other references to context stored at the provider (an OpenAI {@code conversation} or stored
+     * {@code prompt}, a Gemini {@code cachedContent}) are not reported here and stay in
+     * {@link #vendorExtras()}.
+     * <p>
+     * Read-only: there is no mutator. The default implementation returns an empty optional.
+     *
+     * @return the id of the response this request continues, if any. Never {@code null}.
+     */
+    default Optional<String> previousResponseId() {
+        return Optional.empty();
+    }
 }

@@ -39,7 +39,7 @@ class LlmContextPartTest {
 
         @Test
         void should_be_a_turn_so_that_a_selected_part_is_the_very_message_of_the_history() {
-            assertThat(new Turn(Role.USER, "hello", null, null, List.of(), Map.of())).isInstanceOf(LlmContextPart.class);
+            assertThat(new Turn(Role.USER, "hello", null, null, List.of(), Map.of(), null)).isInstanceOf(LlmContextPart.class);
         }
 
         @Test
@@ -58,7 +58,8 @@ class LlmContextPartTest {
                     new Turn.ToolCall("1", "get_weather", "{\"city\":\"Lille\"}", Map.of()),
                     new Turn.ToolCall("2", "send_mail", "{\"to\":\"a@b.c\"}", Map.of())
                 ),
-                Map.of()
+                Map.of(),
+                null
             );
 
             assertThat(cut.textContent())
@@ -68,7 +69,7 @@ class LlmContextPartTest {
 
         @Test
         void should_skip_what_says_nothing() {
-            Turn cut = new Turn(Role.ASSISTANT, null, null, null, List.of(new Turn.ToolCall(null, "  ", "{}", Map.of())), Map.of());
+            Turn cut = new Turn(Role.ASSISTANT, null, null, null, List.of(new Turn.ToolCall(null, "  ", "{}", Map.of())), Map.of(), null);
 
             assertThat(cut.textContent()).isEqualTo("{}");
         }
@@ -80,7 +81,7 @@ class LlmContextPartTest {
 
         @Test
         void should_default_null_tool_calls_and_metadata_to_empty_ones() {
-            Turn cut = new Turn(Role.USER, "hello", null, null, null, null);
+            Turn cut = new Turn(Role.USER, "hello", null, null, null, null, null);
 
             SoftAssertions.assertSoftly(softly -> {
                 softly.assertThat(cut.toolCalls()).as("tool calls").isEmpty();
@@ -93,7 +94,7 @@ class LlmContextPartTest {
         void should_not_be_affected_by_a_mutation_of_the_given_tool_calls_and_metadata() {
             var toolCalls = new ArrayList<Turn.ToolCall>();
             var metadata = new HashMap<String, Object>(Map.of("signature", "abc"));
-            Turn cut = new Turn(Role.ASSISTANT, "hello", null, null, toolCalls, metadata);
+            Turn cut = new Turn(Role.ASSISTANT, "hello", null, null, toolCalls, metadata, null);
 
             toolCalls.add(new Turn.ToolCall("1", "leak", "{}", Map.of()));
             metadata.put("signature", "tampered");
@@ -183,7 +184,7 @@ class LlmContextPartTest {
     }
 
     private static Turn turn(String content) {
-        return new Turn(Role.USER, content, null, null, List.of(), Map.of());
+        return new Turn(Role.USER, content, null, null, List.of(), Map.of(), null);
     }
 
     private static JsonNode json(String raw) {

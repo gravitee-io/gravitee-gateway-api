@@ -43,6 +43,9 @@ import java.util.StringJoiner;
  *       that is expected to evolve. It only exists as a selection criterion.</li>
  *   <li><b>the position</b> in the conversation: {@link LlmRequest#llmParts(List)} returns parts in order, so
  *       the list itself carries it.</li>
+ *   <li><b>the non-text content</b> of a message (images, audio, video, files): it is not a third variant,
+ *       because it is not a third thing that reaches the model, it is a piece of a message. It is a block of
+ *       the {@link Turn} that carries it, see {@link Turn#blocks()}. A tool definition has none.</li>
  * </ul>
  *
  * @see LlmRequest#llmParts(List)
@@ -53,9 +56,11 @@ public sealed interface LlmContextPart permits Turn, LlmContextPart.ToolDefiniti
      * All the text of this part that will reach the model, concatenated, newline-separated.
      * <p>
      * <b>Text only.</b> Non-textual content that is also transmitted to the model (inline images, file
-     * references, audio) is <b>not</b> represented here, and nothing in this API currently signals its presence.
-     * A guardrail that returns a verdict based solely on this value returns it on a partial view of the request.
-     * The name says so on purpose.
+     * references, audio) is <b>not</b> represented here. Its presence is signalled by the blocks of the message
+     * that carries it, see {@link Turn#blocks()}, and for the whole request by {@link LlmRequest#contentBlocks()}.
+     * <p>
+     * A guardrail that returns a verdict based solely on this value returns it on a partial view of the request
+     * as soon as one of those blocks is not {@link ContentBlock#isText() text}. The name says so on purpose.
      *
      * @return the textual content of this part, never {@code null}, possibly empty.
      */

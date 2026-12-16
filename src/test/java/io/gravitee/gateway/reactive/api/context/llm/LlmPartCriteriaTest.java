@@ -200,6 +200,6 @@ class LlmPartCriteriaTest {
     }
 
     private static Turn message(Role role, String content) {
-        return new Turn(role, content, null, null, List.of(), Map.of());
+        return new Turn(role, content, null, null, List.of(), Map.of(), null);
     }
 }
