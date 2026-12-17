@@ -1,3 +1,12 @@
+# [7.5.0-alpha.1](https://github.com/gravitee-io/gravitee-gateway-api/compare/7.4.0...7.5.0-alpha.1) (2026-12-17)
+
+
+### Features
+
+* add the AUTHENTICATED_CONNECT execution phase ([c389691](https://github.com/gravitee-io/gravitee-gateway-api/commit/c3896911fcba3319861997529efbbad37652456c))
+* add the MQTT listener type ([0c283d6](https://github.com/gravitee-io/gravitee-gateway-api/commit/0c283d6f4f8de5b28c8c3e398bc42bcc8011a642))
+* **mqtt:** add the native MQTT policy, context and message contracts ([513f753](https://github.com/gravitee-io/gravitee-gateway-api/commit/513f753fb9972a810d544c95a1bd0f5ee56968f0))
+
 # [7.4.0](https://github.com/gravitee-io/gravitee-gateway-api/compare/7.3.0...7.4.0) (2026-11-26)
 
 
