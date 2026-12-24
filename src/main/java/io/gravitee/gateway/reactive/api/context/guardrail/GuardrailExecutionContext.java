@@ -29,7 +29,9 @@ import io.gravitee.gateway.reactive.api.policy.guardrail.GuardrailVerdict;
  *
  * @author GraviteeSource Team
  */
-public sealed interface GuardrailExecutionContext extends HttpPlainExecutionContext permits LlmGuardrailExecutionContext {
+public sealed interface GuardrailExecutionContext
+    extends HttpPlainExecutionContext
+    permits LlmGuardrailExecutionContext, McpGuardrailExecutionContext {
     /**
      * Records what this guardrail concluded on this run. Called once per run, before interrupting when it blocks.
      *
