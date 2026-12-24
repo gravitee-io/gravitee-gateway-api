@@ -42,7 +42,7 @@
 
         <bouncycastle.version>1.86</bouncycastle.version>
         <json-smart.version>2.5.2</json-smart.version>
-        <kafka-clients.version>3.9.2</kafka-clients.version>
+        <kafka-clients.version>4.2.2</kafka-clients.version>
     </properties>
 
     <dependencyManagement>
