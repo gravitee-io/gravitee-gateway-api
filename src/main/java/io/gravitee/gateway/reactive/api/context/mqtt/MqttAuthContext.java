@@ -29,6 +29,10 @@ import java.util.Optional;
  * and a {@link MqttAuthResult#continueWith(Buffer) continue} result makes the gateway send an AUTH packet to the client
  * and call it again with the client's answer in {@link #authenticationData()}.
  * <p>
+ * Rounds and re-authentication belong to the enhanced authentication of MQTT 5.0. An MQTT 3.1.1 client, which has no
+ * AUTH packet, authenticates once, with the {@link #username() user name} and the {@link #password() password} of its
+ * CONNECT: {@link #authenticationMethod()} and {@link #authenticationData()} are empty and {@link #round()} is 1.
+ * <p>
  * One exchange (the CONNECT, or one re-authentication) uses the same context, with the same attributes, for all its
  * rounds, so a policy can keep its state between rounds in the attributes. The plan is chosen on round 1: later rounds
  * of the exchange go to the same security policy. A re-authentication is a new exchange that starts again at round 1.
@@ -82,8 +86,9 @@ public interface MqttAuthContext extends MqttConnectionContext {
 
     /**
      * Set the instant the credential stops being valid, for example the expiry of a token. The gateway closes the
-     * connection with DISCONNECT {@link MqttReasonCode#MAXIMUM_CONNECT_TIME} at that instant. A successful
-     * re-authentication that calls it sets a new deadline; one that does not keeps the previous deadline.
+     * connection with DISCONNECT {@link MqttReasonCode#MAXIMUM_CONNECT_TIME} at that instant, or without a DISCONNECT
+     * on MQTT 3.1.1. A successful re-authentication that calls it sets a new deadline; one that does not keeps the
+     * previous deadline.
      *
      * @param expiry the instant the connection must end.
      */

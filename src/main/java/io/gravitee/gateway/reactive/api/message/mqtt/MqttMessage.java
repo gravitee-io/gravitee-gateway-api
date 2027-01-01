@@ -32,6 +32,9 @@ import java.util.Optional;
  *     {@link #dup() DUP} flags, the {@link #subscriptionIdentifiers() subscription identifiers}.</li>
  * </ul>
  * A setter given {@code null} removes the property from the packet.
+ * <p>
+ * An MQTT 3.1.1 PUBLISH has no properties, in either direction: they are all empty, and the gateway ignores those a
+ * policy sets, with a warning in its logs. The payload can be changed.
  *
  * @author GraviteeSource Team
  */
@@ -87,6 +90,8 @@ public interface MqttMessage extends Message {
     /**
      * @param messageExpiryInterval the new Message Expiry Interval in seconds, or {@code null} to remove it.
      * @return this message, for chained calls.
+     * @throws IllegalArgumentException if {@code messageExpiryInterval} is not {@code null} and not between 0 and
+     * 4294967295.
      */
     MqttMessage messageExpiryInterval(Long messageExpiryInterval);
 

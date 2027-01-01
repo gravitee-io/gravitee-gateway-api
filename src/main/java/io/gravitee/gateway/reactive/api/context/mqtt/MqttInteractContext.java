@@ -46,6 +46,9 @@ public interface MqttInteractContext extends NativeExecutionContext {
     /**
      * Refuse the whole packet: every topic filter gets {@code reason} in the SUBACK or UNSUBACK, and nothing is sent to
      * the broker. A non-error code is replaced by {@link MqttReasonCode#UNSPECIFIED_ERROR}.
+     * <p>
+     * An MQTT 3.1.1 client gets {@code 0x80} for every topic filter of a SUBSCRIBE, whatever the reason. Its UNSUBACK
+     * has no code: it cannot tell that its UNSUBSCRIBE was refused.
      *
      * @param reason an error reason code, for example {@link MqttReasonCode#NOT_AUTHORIZED}.
      * @return a {@link Completable} ending the INTERACT chain.

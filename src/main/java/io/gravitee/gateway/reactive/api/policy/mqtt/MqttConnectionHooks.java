@@ -41,9 +41,10 @@ import io.reactivex.rxjava3.core.Completable;
  * Order: at each moment, hooks run in registration order, which is the order of the AUTHENTICATED_CONNECT steps (plan
  * flow steps, then API flow steps).
  * <p>
- * Errors: an error in a hook refuses the packet like a policy refusal with {@link
- * io.gravitee.gateway.reactive.api.context.mqtt.MqttReasonCode#UNSPECIFIED_ERROR}: SUBACK / UNSUBACK or PUBACK /
- * PUBREC {@code 0x80}, a client PUBLISH at QoS 0 is dropped, a broker delivery is not delivered.
+ * Errors: an error in a hook refuses the packet like a policy refusal with
+ * {@link io.gravitee.gateway.reactive.api.context.mqtt.MqttReasonCode#UNSPECIFIED_ERROR}: SUBACK / UNSUBACK or PUBACK /
+ * PUBREC {@code 0x80}, a client PUBLISH at QoS 0 is dropped, a broker delivery is not delivered. What an MQTT 3.1.1
+ * client gets instead is described in {@link io.gravitee.gateway.reactive.api.context.mqtt.MqttReasonCode}.
  * <p>
  * Threading: every call for a connection happens on the event loop of that connection, never on two threads at once,
  * and the messages of one direction are handled in order. A hook may be called again for another packet before the
