@@ -21,6 +21,8 @@ import java.util.Optional;
 
 /**
  * The Will Message a client declared in its CONNECT packet. Read-only.
+ * <p>
+ * On MQTT 3.1.1 it has neither delay nor properties: {@link #willDelayInterval()} is 0 and the properties are empty.
  *
  * @author GraviteeSource Team
  */

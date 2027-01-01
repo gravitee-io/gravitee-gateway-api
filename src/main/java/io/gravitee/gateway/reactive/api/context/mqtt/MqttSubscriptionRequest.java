@@ -23,7 +23,7 @@ import java.util.Optional;
  * A policy can refuse this filter alone with {@link #deny(MqttReasonCode)}: the other filters of the packet proceed. On
  * an UNSUBSCRIBE, the subscription options ({@link #qos()}, {@link #maximumQos()}, {@link #noLocal()},
  * {@link #retainAsPublished()}, {@link #retainHandling()}) are 0 / {@code false} and {@link #maximumQos(int)} has no
- * effect.
+ * effect. On MQTT 3.1.1, a SUBSCRIBE has no other option than the QoS: the last three are 0 / {@code false}.
  *
  * @author GraviteeSource Team
  */
@@ -64,6 +64,9 @@ public interface MqttSubscriptionRequest {
      * Refuse this filter only: the client gets {@code reason} for it in the SUBACK or UNSUBACK, and it is not sent to the
      * broker. The other filters of the packet proceed. Once a filter is denied, later calls keep the first reason. A
      * non-error code is replaced by {@link MqttReasonCode#UNSPECIFIED_ERROR}.
+     * <p>
+     * An MQTT 3.1.1 client gets {@code 0x80} in the SUBACK, whatever the reason. Its UNSUBACK has no code: it cannot
+     * tell that the filter was refused.
      *
      * @param reason an error reason code, for example {@link MqttReasonCode#NOT_AUTHORIZED}.
      */

@@ -31,6 +31,17 @@ import java.util.stream.Collectors;
  * {@link #BAD_USER_NAME_OR_PASSWORD}, which is not a DISCONNECT code, is sent as {@link #NOT_AUTHORIZED} (see
  * {@link io.gravitee.gateway.reactive.api.policy.mqtt.MqttAuthResult}).
  * <p>
+ * Policies use the same codes for an MQTT 3.1.1 client, which gets what its version allows:
+ * <ul>
+ *     <li>CONNACK: return code {@code 0x01} for {@link #UNSUPPORTED_PROTOCOL_VERSION}, {@code 0x02} for
+ *     {@link #CLIENT_IDENTIFIER_NOT_VALID}, {@code 0x04} for {@link #BAD_USER_NAME_OR_PASSWORD} and
+ *     {@link #BAD_AUTHENTICATION_METHOD}, {@code 0x05} (not authorized) for {@link #NOT_AUTHORIZED}, {@link #BANNED}
+ *     and the codes about the content of the CONNECT, such as {@link #QOS_NOT_SUPPORTED}, and {@code 0x03} (server
+ *     unavailable) for the others, such as {@link #QUOTA_EXCEEDED} and {@link #UNSPECIFIED_ERROR};</li>
+ *     <li>SUBACK: {@code 0x80} for every error;</li>
+ *     <li>UNSUBACK, PUBACK and PUBREC: no code, the client gets an ordinary acknowledgement;</li>
+ *     <li>DISCONNECT: none, the connection is only closed.</li>
+ * </ul>
  * The specification gives several names to some byte values; the constant carries the most general one and its
  * Javadoc lists the others.
  *
@@ -135,7 +146,7 @@ public enum MqttReasonCode {
     }
 
     /**
-     * The byte value written on the wire, as an unsigned int ({@code 0x00} to {@code 0xFF}).
+     * The byte value MQTT 5.0 gives to the code, as an unsigned int ({@code 0x00} to {@code 0xFF}).
      *
      * @return the byte value of the reason code.
      */

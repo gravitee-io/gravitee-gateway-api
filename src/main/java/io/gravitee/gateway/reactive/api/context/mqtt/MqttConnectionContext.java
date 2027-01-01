@@ -28,6 +28,11 @@ import java.util.Optional;
  * getters. Attributes set by security policies stay readable by flow policies, as for HTTP and Kafka APIs. Flow
  * policies and hooks never receive the {@link MqttAuthContext} object itself.
  * <p>
+ * MQTT versions: clients connect with MQTT 5.0 or MQTT 3.1.1, see {@link #protocolVersion()}. An MQTT 3.1.1 packet has
+ * no properties, so the methods that read one return the value they document for an absent property. A policy decides
+ * the same way for both versions; what an MQTT 3.1.1 client gets is described on each method and in
+ * {@link MqttReasonCode}.
+ * <p>
  * Threading: every call for a connection, in every phase and hook, happens on the event loop of that connection, never
  * on two threads at once. The messages of one direction are handled in order.
  *
@@ -49,25 +54,30 @@ public interface MqttConnectionContext extends NativeExecutionContext {
     String id();
 
     /**
-     * @return the MQTT protocol level of the CONNECT packet. Always 5 (MQTT 5.0) for now: the gateway refuses other
-     * versions before any policy runs. Later versions may accept other levels, so a {@code switch} on it must keep a
-     * {@code default} branch.
+     * @return the MQTT protocol level of the CONNECT packet: 5 (MQTT 5.0) or 4 (MQTT 3.1.1). The gateway refuses other
+     * versions before any policy gets this context. Later versions may accept other levels, so a {@code switch} on it
+     * must keep a {@code default} branch.
      */
     int protocolVersion();
 
     /**
-     * @return the client identifier: the one the client sent, or the one the gateway assigned when the client sent
-     * none (see {@link #clientIdAssigned()}).
+     * The client identifier: the one the client sent, or the one it was assigned when it sent an empty one.
+     * <p>
+     * On MQTT 5.0 the broker assigns it: until the gateway is connected to the broker, so in the AUTHENTICATED_CONNECT
+     * phase too, it is an empty string. On MQTT 3.1.1 the gateway assigns it, before any policy gets this context.
+     *
+     * @return the client identifier, an empty string while the broker has not assigned one.
      */
     String clientId();
 
     /**
-     * @return {@code true} if the client sent an empty client identifier and the gateway assigned {@link #clientId()}.
+     * @return {@code true} once {@link #clientId()} is an identifier assigned to a client that sent an empty one.
      */
     boolean clientIdAssigned();
 
     /**
-     * @return the client identifier used on the broker connection, empty before the client is authenticated.
+     * @return the client identifier used on the broker connection, empty before the client is authenticated
+     * and as long as {@link #clientId()} is.
      */
     Optional<String> upstreamClientId();
 
@@ -85,12 +95,14 @@ public interface MqttConnectionContext extends NativeExecutionContext {
     int keepAliveSeconds();
 
     /**
-     * @return the Clean Start flag of the CONNECT packet.
+     * @return the Clean Start flag of the CONNECT packet, which MQTT 3.1.1 names Clean Session.
      */
     boolean cleanStart();
 
     /**
-     * @return the Session Expiry Interval of the CONNECT packet, in seconds (0 when absent).
+     * @return the Session Expiry Interval of the CONNECT packet, in seconds: 0 when absent, 4294967295 for a session
+     * that never expires. MQTT 3.1.1 has none: it is 0 when {@link #cleanStart()} is {@code true}, 4294967295
+     * otherwise.
      */
     long sessionExpiryInterval();
 
@@ -110,15 +122,19 @@ public interface MqttConnectionContext extends NativeExecutionContext {
     Optional<MqttWill> will();
 
     /**
-     * @return the read-only User Properties of the CONNECT packet.
+     * @return the read-only User Properties of the CONNECT packet, empty when it has none.
      */
     MqttUserProperties connectUserProperties();
 
     /**
      * Close the connection on a policy's decision, for example when a quota is exceeded: the client gets a DISCONNECT
-     * with {@code reason}, then the client and broker connections are closed. It ends the current chain: the packet
-     * being handled is not forwarded. Before the CONNACK is sent, it refuses the connection with a CONNACK carrying
-     * {@code reason} instead.
+     * with {@code reason}, then the client and broker connections are closed. An MQTT 3.1.1 client gets no DISCONNECT,
+     * its connection is only closed. It ends the current chain: the packet being handled is not forwarded. Before the
+     * CONNACK is sent, it refuses the connection with a CONNACK carrying {@code reason} instead, like
+     * {@link MqttConnectContext#interruptWith(MqttReasonCode)}.
+     * <p>
+     * With an error code, the broker publishes the {@link #will() Will Message} of the client, as when a connection is
+     * lost. With {@link MqttReasonCode#SUCCESS}, it discards it, as on a normal disconnection.
      * <p>
      * {@link MqttReasonCode#SUCCESS} (normal disconnection) is accepted only once the CONNACK is sent; before it, and for
      * any other non-error code, the gateway uses {@link MqttReasonCode#UNSPECIFIED_ERROR}.

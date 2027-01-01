@@ -56,6 +56,10 @@ import io.reactivex.rxjava3.core.Completable;
  * {@link io.gravitee.gateway.reactive.api.context.mqtt.MqttReasonCode#UNSPECIFIED_ERROR}: SUBACK / UNSUBACK or PUBACK /
  * PUBREC {@code 0x80}, a client PUBLISH at QoS 0 is dropped, a broker delivery is not delivered.
  * <p>
+ * MQTT 3.1.1: the same phases run for an MQTT 3.1.1 client. The reason codes named here are those of MQTT 5.0;
+ * {@link io.gravitee.gateway.reactive.api.context.mqtt.MqttReasonCode} describes what an MQTT 3.1.1 client gets
+ * instead.
+ * <p>
  * As with every policy, nothing must be executed before the returned {@link Completable} is subscribed.
  *
  * @author GraviteeSource Team

@@ -22,6 +22,9 @@ package io.gravitee.gateway.reactive.api.context.mqtt;
  * The policies run before the gateway connects to the broker, so these values are caps, not the final ones: the
  * CONNACK sent to the client carries, for each feature, the lowest of what the broker announces and what the policies
  * set. The setters are <b>lower-only</b>: a call that would raise a value another policy lowered has no effect.
+ * <p>
+ * An MQTT 3.1.1 CONNACK carries none of these values, User Properties included: the client is not told. A policy that
+ * must restrict such a client refuses its packets, in the INTERACT and PUBLISH phases.
  *
  * @author GraviteeSource Team
  */

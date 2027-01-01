@@ -32,8 +32,12 @@ public interface MqttCloseInfo {
     /**
      * The reason code of the packet that ended the client connection, as sent to or received from the client: the
      * DISCONNECT, or the CONNACK that refused the connection.
+     * <p>
+     * On MQTT 3.1.1 it is the code an MQTT 5.0 client would have got, which the client did not see: a CONNACK has
+     * return codes of its own, and the gateway closes the connection without a DISCONNECT. A DISCONNECT of the client,
+     * which has no code, gives {@link MqttReasonCode#SUCCESS}.
      *
-     * @return the reason code, or an empty optional when the connection ended without such a packet (network loss).
+     * @return the reason code, or an empty optional when the connection ended without one (network loss).
      */
     Optional<MqttReasonCode> reasonCode();
 

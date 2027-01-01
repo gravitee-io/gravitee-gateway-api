@@ -29,15 +29,17 @@ import java.util.Optional;
  * <ul>
  *     <li>{@link Success}: authenticated; the client gets CONNACK {@code 0x00} (or AUTH {@code 0x00} on
  *     re-authentication), with the final Authentication Data if any;</li>
- *     <li>{@link Continue}: the client gets an AUTH {@code 0x18 Continue authentication} packet with the given data, and
- *     {@code authenticate} is called again with the client's answer;</li>
+ *     <li>{@link Continue}: the client gets an AUTH {@code 0x18 Continue authentication} packet with the given data,
+ *     and {@code authenticate} is called again with the client's answer. Only for a client that uses enhanced
+ *     authentication ({@link MqttAuthContext#authenticationMethod()}), never an MQTT 3.1.1 one;</li>
  *     <li>{@link Failure}: refused with the given reason code.</li>
  * </ul>
- * At CONNECT, a failure is sent in the CONNACK; without a reason code, the gateway picks
- * {@link MqttReasonCode#BAD_USER_NAME_OR_PASSWORD} for a bad credential and {@link MqttReasonCode#NOT_AUTHORIZED} for an
- * invalid subscription. On re-authentication, a failure closes the connection with a DISCONNECT,
- * {@link MqttReasonCode#NOT_AUTHORIZED} by default; {@link MqttReasonCode#BAD_USER_NAME_OR_PASSWORD}, which is not a
- * DISCONNECT code, is sent as {@link MqttReasonCode#NOT_AUTHORIZED}.
+ * At CONNECT, a failure is sent in the CONNACK (see {@link MqttReasonCode} for MQTT 3.1.1); without a reason code, the
+ * gateway picks {@link MqttReasonCode#BAD_USER_NAME_OR_PASSWORD} for a bad credential and
+ * {@link MqttReasonCode#NOT_AUTHORIZED} for an invalid subscription. On re-authentication, a failure closes the
+ * connection with a DISCONNECT, {@link MqttReasonCode#NOT_AUTHORIZED} by default;
+ * {@link MqttReasonCode#BAD_USER_NAME_OR_PASSWORD}, which is not a DISCONNECT code, is sent as
+ * {@link MqttReasonCode#NOT_AUTHORIZED}.
  *
  * @author GraviteeSource Team
  */
@@ -109,7 +111,7 @@ public sealed interface MqttAuthResult permits MqttAuthResult.Success, MqttAuthR
 
     /**
      * The client is refused.
-     *
+     * <p>
      * The constructor throws a {@link NullPointerException} when {@code reasonCode} is {@code null} and an
      * {@link IllegalArgumentException} when the code is not an error code ({@link MqttReasonCode#isError()}).
      *

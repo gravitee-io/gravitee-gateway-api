@@ -26,8 +26,8 @@ import io.reactivex.rxjava3.core.Completable;
  * the client, before the gateway connects to the broker: in the plan flow, then in the API flow.
  * <p>
  * A refusal ({@link #interruptWith(MqttReasonCode)}) is sent to the client in the CONNACK with its reason code; an error
- * in the chain gives CONNACK {@link MqttReasonCode#UNSPECIFIED_ERROR}. In both cases the gateway never connects to the
- * broker.
+ * in the chain gives CONNACK {@link MqttReasonCode#UNSPECIFIED_ERROR}. An MQTT 3.1.1 client gets the return code that
+ * {@link MqttReasonCode} gives for it. In all cases the gateway never connects to the broker.
  *
  * @author GraviteeSource Team
  */
@@ -38,8 +38,9 @@ public interface MqttConnectContext extends MqttConnectionContext {
     MqttConnAck connAck();
 
     /**
-     * Refuse the connection: the client gets a CONNACK with {@code reason} and the gateway never connects to the broker.
-     * A non-error code is replaced by {@link MqttReasonCode#UNSPECIFIED_ERROR}.
+     * Refuse the connection: the client gets a CONNACK with {@code reason}, or the matching return code on MQTT 3.1.1
+     * (see {@link MqttReasonCode}), and the gateway never connects to the broker. A non-error code is replaced by
+     * {@link MqttReasonCode#UNSPECIFIED_ERROR}.
      *
      * @param reason an error reason code valid in a CONNACK, for example {@link MqttReasonCode#QUOTA_EXCEEDED}.
      * @return a {@link Completable} ending the AUTHENTICATED_CONNECT chain.
